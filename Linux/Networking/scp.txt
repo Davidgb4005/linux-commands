@@ -1,0 +1,15 @@
+scp - copy via SSH
+==================
+
+Usage: scp [options] <source> <destination>
+
+Options / commands:
+    -r  Recursive
+    -P <port>  SSH port
+
+Notes:
+    Requires SSH server on target.
+
+Examples:
+    scp ./can-tool root@<target-ip>:/tmp/
+    scp root@<target-ip>:/tmp/capture.log .

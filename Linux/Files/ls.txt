@@ -1,0 +1,21 @@
+ls - list files and devices
+===========================
+
+Usage: ls [options] [path]
+
+Options / commands:
+    -l  Details
+    -a  Include hidden
+    -h  Human-readable sizes
+    -L  Follow symlinks
+
+Notes:
+    /dev includes many non-serial devices; GPIO sysfs is legacy.
+
+Examples:
+    ls -l /dev/ttyUSB* /dev/ttyACM*
+    ls /dev/tty*
+    ls /sys/class/net
+    ls /sys/class/gpio
+    ls /sys/class/i2c-adapter
+    ls /sys/class/spi_master

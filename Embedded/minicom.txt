@@ -1,0 +1,18 @@
+minicom - serial console
+========================
+
+Usage: minicom [options]
+
+Options / commands:
+    -D <device>  Serial device
+    -b <baud>  Baud rate
+    -s  Setup
+
+Notes:
+    Check actual tty device; fuser -v identifies competing processes. Reset board with console open if appropriate.
+
+Examples:
+    sudo modprobe ch341
+    sudo modprobe cdc_acm
+    sudo minicom -D /dev/ttyACM1 -b 115200
+    # Ctrl-A then X to exit

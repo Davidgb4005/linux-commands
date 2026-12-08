@@ -1,0 +1,15 @@
+resolvectl - systemd-resolved DNS inspection
+============================================
+
+Usage: resolvectl <command>
+
+Options / commands:
+    status  Resolver configuration
+    query <name>  Resolve name
+
+Notes:
+    Only if systemd-resolved is installed and running; otherwise inspect /etc/resolv.conf.
+
+Examples:
+    resolvectl status
+    resolvectl query google.ca

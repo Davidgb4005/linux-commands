@@ -1,0 +1,79 @@
+cangen - CAN diagnostic utility
+=============================================
+
+Usage: cangen [options] <interface>
+Options:
+    -g <ms>         Delay between frames/bursts; default 200 ms (decimals OK)
+    -a              Schedule gaps using absolute time
+    -t              Use SO_TXTIME (requires suitable system configuration)
+    --start <ns>    Start time in UTC nanoseconds
+    --mark <id>     Socket mark, default 1
+    -e              Use extended identifiers
+    -f              Use CAN FD frames
+    -b              Use CAN FD with bitrate switching
+    -E              Generate FD frames with ESI set
+    -R              Generate remote frames
+    -8              Permit raw Classical CAN DLC values above 8
+    -m              Mix frame types
+    -I <mode>       Identifier generation
+    -L <mode>       Length/DLC generation
+    -D <mode>       Payload generation
+    -p <ms>         Poll for space after ENOBUFS, with timeout
+    -i              Ignore ENOBUFS write failures
+    -n <count>      Limit the number of generation iterations
+    -x              Disable local SocketCAN TX loopback
+    -c <count>      Frames per burst (default 1)
+    -v              Print generated frames; repeat for more detail
+
+Generation modes:
+    r               Random (default)
+    e / o           Random even / odd identifiers (-I)
+    i               Incrementing values
+    <value>         Constant; hexadecimal for -I/-D
+    x               Randomize selected hex nibbles within fixed -D payload
+
+Notes:
+    -g 10 gives a requested rate of about 100 frames/s with burst size 1.
+    -g 0 removes the intentional delay; actual rate is hardware-limited.
+    -i hides queue-full write failures; it does not guarantee delivery.
+    -x hides local TX echoes from other local sockets, not physical reception.
+    -L 8 sets eight payload bytes for Classical CAN.
+    CAN FD options need a compatible interface configured for FD.
+    Your supplied help output is the basis for this section.
+
+Examples:
+    cangen can0 -g 10 -I 123 -L 8 -D i -n 1000
+        (100 frames/s requested, 1000 iterations)
+    cangen can0 -g 10 -I 123 -L 8 -D i > /dev/null &
+    PID=$!
+    kill "$PID"
+        (Background traffic, stderr visible; stop exact process)
+    cangen vcan0 -g 4 -I 42A -L 1 -D i -v -v
+        (Fixed ID and length, incrementing payload)
+    cangen vcan0 -e -L i -v -v -v
+        (Extended frames, increasing length)
+    cangen vcan0 -D 11223344DEADBEEF -L 8
+        (Fixed payload)
+    cangen vcan0 -D 11xx3344DEADBEEF -L 8
+        (Randomized second byte)
+    cangen can0 -I 555 -D CCCCCCCCCCCCCCCC -L 8 -g 3.75
+        (Controlled load)
+    cangen vcan0 -g 0 -i -x
+        (Stress test; ignore queue-full errors)
+    cangen vcan0 -g 0 -p 10 -x
+        (Stress test with polling)
+    cangen vcan0
+        (Default random frames)
+
+    Bus load experiment (isolated bench; stop each generator before the next):
+        Terminal 1: canbusload -r -t -b -e can0@125000
+        Terminal 2: candump -e 'can0,0~0,#FFFFFFFF'
+        Terminal 3: cangen -g 100 -I 123 -L 8 -D i can0
+                    cangen -g 10  -I 123 -L 8 -D i can0
+                    cangen -g 2   -I 123 -L 8 -D i can0
+                    cangen -g 1   -I 123 -L 8 -D i can0
+        Requested rates: 10, 100, 500, 1000 frames/s. Last may saturate bus.
+
+Reference: https://github.com/linux-can/can-utils/blob/v2025.01/cangen.c
+Check installed usage; canerrsim may differ by version.
+Use traffic generation/replay only on an isolated test bus.

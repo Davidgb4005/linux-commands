@@ -1,0 +1,14 @@
+gpiomon - monitor GPIO edges
+============================
+
+Usage: gpiomon [options] <line> ...
+
+Options / commands:
+    -c <chip>  Select chip (v2)
+    -e <edge>  rising, falling or both (v2)
+
+Notes:
+    Only use available input lines.
+
+Examples:
+    gpiomon -c gpiochip0 -e both 2

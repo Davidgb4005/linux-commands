@@ -1,0 +1,25 @@
+mosquitto_pub - publish MQTT messages
+=====================================
+
+Usage: mosquitto_pub [options] -t <topic> -m <message>
+
+Options / commands:
+    -h <host>  Broker
+    -p <port>  Port
+    -t <topic>  Topic
+    -m <message>  Payload
+    -f <file>  Payload from file
+    -q 0|1|2  QoS
+    -r  Retained message
+    -n  Empty payload
+    -u <user>  Username
+    --cafile <file>  Trusted CA for TLS
+
+Notes:
+    Last command clears retained message. Do not put real passwords in shared references or shell history.
+
+Examples:
+    mosquitto_pub -h 192.168.8.211 -p 1883 -t test/topic -m "hello"
+    mosquitto_pub -h 192.168.8.211 -t test/topic -q 1 -m "hello"
+    mosquitto_pub -h 192.168.8.211 -t test/status -r -m online
+    mosquitto_pub -h 192.168.8.211 -t test/status -r -n

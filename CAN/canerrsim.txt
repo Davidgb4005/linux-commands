@@ -1,0 +1,39 @@
+canerrsim - CAN diagnostic utility
+=============================================
+
+Usage: canerrsim <interface> <options> ...
+Useful tokens (combine as needed):
+    NoAck           ACK error
+    BusOff          Bus-off notification
+    BusError        Bus error notification
+    Restarted       Restart notification
+    TxTimeout       Network driver TX timeout
+    WarningTX/RX    Use WarningTX or WarningRX
+    PassiveTX/RX    Use PassiveTX or PassiveRX
+    OverflowTX/RX   Use OverflowTX or OverflowRX
+    Active          Return to active notification
+    Bit0            Dominant bit could not be transmitted
+    Bit1            Recessive bit could not be transmitted
+    BitStuffing     Stuffing error
+    FrameFormat     Frame format error
+    TX              Mark protocol error as occurring during transmission
+    TxCount=<hex>   Synthetic TEC byte
+    RxCount=<hex>   Synthetic REC byte
+    LostArBit=<n>   Arbitration loss position (decimal)
+    ShowBits        Print constructed error frame bits
+
+Use vcan only for these examples. Simulation does not change actual hardware
+TEC/REC, controller state or electrical bus conditions.
+
+Examples:
+    candump -e 'vcan0,0~0,#FFFFFFFF'
+        (Terminal 1: receive error notifications)
+    canerrsim vcan0 NoAck
+    canerrsim vcan0 BusOff
+    canerrsim vcan0 Bit0 TX
+    canerrsim vcan0 PassiveTX TxCount=80
+        (Terminal 2: simulate error notifications)
+
+Reference: https://github.com/linux-can/can-utils/blob/v2025.01/canerrsim.c
+Check installed usage; canerrsim may differ by version.
+Use traffic generation/replay only on an isolated test bus.

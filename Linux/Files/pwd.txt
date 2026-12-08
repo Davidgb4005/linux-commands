@@ -1,0 +1,11 @@
+pwd - working directory
+=======================
+
+Usage: pwd [options]
+
+Options / commands:
+    -P  Physical path without symlinks
+
+Examples:
+    pwd
+    pwd -P

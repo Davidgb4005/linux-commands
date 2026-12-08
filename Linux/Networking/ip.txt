@@ -1,0 +1,110 @@
+ip - network configuration and CAN controller diagnostics
+=========================================================
+
+Usage: ip [options] link show <interface>
+Options:
+    -d              Detailed link/controller configuration
+    -s              Network statistics (repeat for more detail)
+    -j              JSON output, useful for scripts
+
+Usage: ip link set <interface> down|up
+Usage: ip link set <interface> type can <configuration>
+Common CAN configuration arguments (change while interface is down):
+    bitrate <bps>           Nominal bitrate
+    sample-point <ratio>    Nominal sample point, e.g. 0.875
+    dbitrate <bps>          FD data bitrate
+    fd on|off               CAN FD enable
+    berr-reporting on|off   Detailed hardware error reporting
+    restart-ms <ms>         Automatic bus-off restart; 0 disables it
+    listen-only on|off      Silent receive, no ACK or active error flag
+    loopback on|off         Controller test loopback, if supported
+    one-shot on|off         Disable automatic retransmission, if supported
+    triple-sampling on|off  Sample nominal bits three times, if supported
+
+Usage: ip link set <interface> type can restart
+    Manually request bus-off recovery with automatic restart disabled.
+
+Interpreting ip -d -s link show can0:
+    state           Current controller state (not cumulative)
+    berr-counter    Live TX/receive error counters (TEC/REC), if supported
+    restart-ms      Recovery delay
+    bitrate         Nominal bit rate in bits per second
+    sample-point    Fraction of bit time at which the bus is sampled
+    tq              Time quantum in nanoseconds
+    prop-seg        Propagation segment in time quanta
+    phase-seg1/2    Phase buffer segments in time quanta
+    sjw             Maximum resynchronization adjustment in time quanta
+    brp             Bit rate prescaler
+    clock           CAN controller clock in Hz
+    mtu             16 = Classical CAN, 72 = CAN FD
+    qlen            Network transmit queue length (frames)
+
+CAN-specific historical event counters:
+    re-started      Restart events
+    bus-errors      Driver-reported bus errors
+    arbit-lost      Driver-reported arbitration losses
+    error-warn      Entries into warning state
+    error-pass      Entries into passive state
+    bus-off         Entries into bus-off state
+
+Generic Linux statistics:
+    packets/bytes   Network interface traffic counters
+    errors          Driver-reported RX/TX errors
+    dropped         Packets discarded at relevant driver/network layers
+    missed          RX resource-related misses, where reported
+    mcast           Multicast packets (not a CAN arbitration indicator)
+    carrier         TX carrier-related errors, where reported
+    collsns         Network collision count (not CAN arbitration losses)
+
+State thresholds:
+    ERROR-ACTIVE     TEC and REC < 128; warning threshold at 96
+    ERROR-WARNING    TEC or REC >= 96, below passive threshold
+    ERROR-PASSIVE    TEC or REC >= 128; can still send/receive/ACK
+    BUS-OFF          TEC > 255; normal bus participation stops
+    STOPPED          Controller is stopped
+
+    Missing ACK alone can leave TEC at 128 because of the passive ACK
+    error exception. Arbitration losses are not protocol errors.
+    Interface down/up usually resets live controller state, not necessarily
+    historical Linux statistics. Driver reporting varies.
+
+Other commands:
+    ip -br link                  Brief interface status
+    ip -br addr                  Brief address list
+    ip route                     Routing table
+    ip route get <address>       Route used for destination
+    ip neigh                     Neighbor/ARP table
+    ip monitor link              Watch link events
+    ip addr flush dev <iface>    Remove addresses (disconnects interface)
+    ip route flush dev <iface>   Remove routes (disconnects interface)
+    ip neigh flush dev <iface>   Clear interface neighbor cache
+
+Examples:
+    ip link set can0 down
+    ip link set can0 type can bitrate 125000 berr-reporting on restart-ms 0
+    ip link set can0 up
+    ip link set can1 down
+    ip link set can1 type can bitrate 125000 berr-reporting on restart-ms 0
+    ip link set can1 up
+    ip -d -s link show can0
+    ip -d -s link show can1
+        (Configure isolated two-node test bus)
+    ip link set can0 type can restart
+        (Bus-off recovery with automatic restart disabled)
+    ip link set can0 down
+    ip link set can0 type can restart-ms 100
+    ip link set can0 up
+        (Enable automatic recovery)
+    modprobe vcan
+    ip link add dev vcan0 type vcan
+    ip link set vcan0 up
+    ip link del vcan0
+        (Create then remove virtual CAN; no real electrical behavior)
+    ip -j -d -s link show can0
+        (Machine-readable statistics)
+    ip link set mlan0 up
+    ip addr show mlan0
+    ip route get 8.8.8.8
+        (Wi-Fi interface diagnostics)
+
+Reference: https://docs.kernel.org/networking/can.html

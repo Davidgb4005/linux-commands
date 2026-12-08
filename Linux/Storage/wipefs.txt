@@ -1,0 +1,17 @@
+wipefs - inspect or erase filesystem signatures
+===============================================
+
+Usage: wipefs [options] <device>
+
+Options / commands:
+    -n  No changes
+    -a  Erase all detected signatures
+
+Notes:
+    Destructive with -a; does not securely erase data.
+
+Examples:
+    sudo wipefs /dev/sdX
+    sudo wipefs -n -a /dev/sdX
+    # After verifying unmounted disposable disk only:
+    sudo wipefs -a /dev/sdX

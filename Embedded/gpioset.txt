@@ -1,0 +1,14 @@
+gpioset - drive GPIO line
+=========================
+
+Usage: gpioset [options] <line>=<value> ...
+
+Options / commands:
+    -c, --chip <chip>  Select chip (v2)
+
+Notes:
+    v2 holds the requested line while running; state after exit is not guaranteed. v1 syntax differs. Check board pin use first.
+
+Examples:
+    gpioset --chip gpiochip0 2=0
+    # Ctrl-C releases line

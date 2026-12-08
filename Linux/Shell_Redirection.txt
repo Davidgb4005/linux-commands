@@ -1,0 +1,26 @@
+Shell redirection and background execution
+=========================================
+Syntax / purpose:
+    > file.txt       Replace file with stdout
+    >> file.txt      Append stdout
+    2> file.txt      Redirect stderr
+    > file 2>&1      Redirect both streams
+    > /dev/null      Discard stdout
+    2>&1             Merge stderr into current stdout destination
+    | tee file.txt   Display and record stdout
+    | tee -a file    Append and display stdout
+    &                Background job
+    $!               Most recent background process PID
+
+Examples:
+    candump -e -ta 'can0,0:0,#FFFFFFFF' > myfile.txt
+    candump -e -ta 'can0,0~0,#FFFFFFFF' | tee can-errors.txt
+    cangen can0 > /dev/null &
+    PID=$!
+    kill "$PID"
+    cangen can0 > /dev/null 2>&1 &
+    jobs -l
+    fg %1
+
+Redirection is evaluated left to right. CAN error notifications are stdout
+when decoded by candump; command failures normally go to stderr.

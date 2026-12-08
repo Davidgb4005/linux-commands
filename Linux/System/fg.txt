@@ -1,0 +1,12 @@
+fg - bring shell job to foreground
+==================================
+
+Usage: fg [%job]
+
+Options / commands:
+    %job  Job number from jobs
+
+Examples:
+    jobs -l
+    fg %1
+    # Ctrl-C to stop

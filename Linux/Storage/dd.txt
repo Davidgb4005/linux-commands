@@ -1,0 +1,18 @@
+dd - copy raw image to device
+=============================
+
+Usage: dd if=<source> of=<destination> [options]
+
+Options / commands:
+    bs=1M  Block size
+    status=progress  Show progress
+    conv=fsync  Flush output before completion
+
+Notes:
+    Destructive. Use whole verified SD device, not host disk. Use board-specific flashing layout. See Yocto/Flashing.txt.
+
+Examples:
+    lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS
+    # Unmount all target SD partitions before writing. Replace sdX only after verifying.
+    zstdcat image.wic.zst | sudo dd of=/dev/sdX bs=1M status=progress conv=fsync
+    sync

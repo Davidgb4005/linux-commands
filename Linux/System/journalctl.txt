@@ -1,0 +1,16 @@
+journalctl - systemd journal
+============================
+
+Usage: journalctl [options]
+
+Options / commands:
+    -u <unit>  Unit logs
+    -f  Follow
+    -b  Current boot
+    -k  Kernel messages
+    -n <count>  Recent lines
+
+Examples:
+    journalctl -u mosquitto -b
+    journalctl -u wpa_supplicant@mlan0 -f
+    journalctl -k -b

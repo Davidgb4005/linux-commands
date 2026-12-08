@@ -1,0 +1,15 @@
+lsblk - list block devices
+==========================
+
+Usage: lsblk [options]
+
+Options / commands:
+    -f  Filesystems
+    -o <columns>  Select columns
+
+Notes:
+    Always identify target disk by size/model and mountpoints before destructive commands.
+
+Examples:
+    lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS
+    lsblk -f

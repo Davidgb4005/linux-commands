@@ -1,0 +1,222 @@
+YOCTO / CAN / EMBEDDED LINUX QUICK REFERENCE
+==========================================
+Everyday bring-up commands for i.MX91/i.MX95.
+Bench defaults: can0 TX, can1 RX, 125000 bit/s; vcan0 for offline tests.
+Full references are relative to this file. Replace placeholders as needed.
+Host = Yocto build PC; target = embedded board. Target commands may need root.
+Use traffic generation and replay only on an isolated test network.
+
+1. YOCTO - BUILD AND PACKAGE DISCOVERY (HOST)
+-------------------------------------------
+Environment / build                     Full: Yocto/Build_Setup.txt
+    source ./imx-setup-release.sh -b build-imx95   (from NXP BSP root)
+    pwd                                          (verify build directory)
+    bitbake <image>                              (build existing image)
+    find tmp/deploy/images -name '*.wic*'        (find flashable images)
+
+bitbake                                 Full: Yocto/bitbake.txt
+    bitbake -s | grep -i can                     (find recipe versions)
+    bitbake can-utils                            (build recipe/packages)
+    bitbake -e virtual/kernel | grep -E '^(FILE|PV|SRCREV|S|SRC_URI)='
+                                                 (kernel recipe/source/version)
+    bitbake -c listtasks virtual/kernel           (available tasks)
+    bitbake -c menuconfig virtual/kernel          (interactive kernel config)
+    bitbake -c compile -f virtual/kernel          (force kernel compile)
+    bitbake -c deploy -f virtual/kernel           (force deploy artifacts)
+    # For persistent source changes use devtool/patches; compile/deploy does
+    # not itself update the board. Rebuild the image when required.
+
+bitbake-layers                          Full: Yocto/bitbake-layers.txt
+    bitbake-layers show-layers                   (active layers)
+    bitbake-layers show-recipes can-utils        (recipe providers)
+    bitbake-layers show-appends | grep linux-imx  (applied kernel appends)
+    bitbake-layers show-overlayed                (overridden recipes)
+    bitbake-layers add-layer /path/to/meta-custom (add layer)
+
+oe-pkgdata-util                         Full: Yocto/oe-pkgdata-util.txt
+    oe-pkgdata-util list-pkgs | grep can-utils    (runtime package names)
+    oe-pkgdata-util find-path /usr/bin/canbusload  (owner of executable)
+    oe-pkgdata-util list-pkg-files can-utils-cantest
+                                                 (package contents)
+    oe-pkgdata-util lookup-recipe can-utils-cantest
+                                                 (recipe producing package)
+    # Requires generated package metadata. To include in image, local.conf:
+    IMAGE_INSTALL:append = " can-utils can-utils-cantest"
+    # Verify package split in your BSP; this is BitBake config, not shell.
+
+devtool                                Full: Yocto/devtool.txt
+    devtool modify linux-imx                     (editable kernel workspace)
+    devtool status                               (workspace recipes)
+    devtool build linux-imx                      (build changes)
+    devtool finish linux-imx /path/to/meta-custom (export committed changes)
+    devtool reset linux-imx                      (remove workspace override)
+    # finish/reset are alternative ways to exit the workspace.
+
+Storage                                 Full: Linux/Files/{df,du}.txt
+    df -h                                        (free disk space)
+    du -h --max-depth=2 tmp/work | sort -hr | head -20
+                                                 (largest build directories)
+
+2. CAN - CONFIGURE AND DIAGNOSE (TARGET)
+--------------------------------------
+ip                                      Full: Linux/Networking/ip.txt
+    ip -br link                                  (available interfaces)
+    ip -d -s link show can0                      (details + counters)
+    ip -j -d -s link show can0                   (JSON for scripting)
+    # Configure both ends on isolated bench:
+    for iface in can0 can1; do
+        ip link set "$iface" down
+        ip link set "$iface" type can bitrate 125000 berr-reporting on restart-ms 0
+        ip link set "$iface" up
+    done
+    # Recover bus-off manually after correcting fault:
+    ip link set can0 type can restart
+    # Reinitialize current controller state:
+    ip link set can0 down; ip link set can0 up
+    # Optional auto recovery (configure while down): restart-ms 100
+    # Other controller options: listen-only on, loopback on, one-shot on,
+    # sample-point 0.875, fd on dbitrate 2000000 (driver support required).
+    # TEC/REC = live fault counters; error-warn/error-pass/bus-off = events.
+    # Error-passive still transmits and ACKs. Listen-only never ACKs.
+
+watch                                   Full: Linux/System/watch.txt
+    watch -d -n 0.5 'ip -d -s link show can0'     (highlight changes)
+    watch -d -n 0.5 'ip -d -s link show can0; ip -d -s link show can1'
+                                                 (compare both interfaces)
+
+candump                                 Full: CAN/candump.txt
+    candump -ta -x can1                          (RX, timestamps, direction)
+    candump -e -ta 'can0,0:0,#FFFFFFFF'           (all data + decoded errors)
+    candump -e -ta 'can0,0~0,#FFFFFFFF'           (errors only)
+    candump -e 'can0,0~0,#00000060'               (ACK + bus-off only)
+    candump can1,123:C00007FF                    (standard data ID 123)
+    candump -d -r 262144 can1                    (socket drops / buffer)
+    candump -e -ta 'can0,0~0,#FFFFFFFF' | tee can-errors.txt
+                                                 (display and save errors)
+    candump -L can1 > capture.log                (replay-compatible log)
+    # -e decodes; #MASK subscribes; 0:0 accepts all; 0~0 rejects normal frames.
+
+cansend                                 Full: CAN/cansend.txt
+    cansend can0 123#0102030405060708             (8-byte standard frame)
+    cansend can0 00000123#AB                      (extended frame)
+    # Accepted write is not proof of remote receipt; monitor can1.
+
+cangen                                  Full: CAN/cangen.txt
+    cangen can0 -g 10 -I 123 -L 8 -D i -n 1000    (1000 iterations, ~100/s)
+    cangen can0 -g 10 -I 123 -L 8 -D i > /dev/null &
+    PID=$!                                      (save background PID)
+    kill "$PID"                                 (stop that generator)
+    # -g gap ms, -I ID hex, -L length, -D payload hex or i/r,
+    # -n count, -p timeout ms (queue full), -i ignore ENOBUFS, -v verbose.
+    # Reduce gap gradually for load testing. Stop prior generator first.
+
+canbusload                              Full: CAN/canbusload.txt
+    canbusload -r -t -b -e can0@125000            (refresh, time, bar, exact)
+    canbusload -r -t -b -e -s can0@125000 can1@125000
+                                                 (both; load statistics)
+    # Columns: interface, frames, total bits, payload bits, BRS bits, load.
+    # -i ignores stuffing; default worst-case stuffing; -s min/max/averages.
+    # Observed-frame estimate, not measurement of all electrical bus activity.
+
+Other useful CAN tools                  Full: CAN/<command>.txt
+    cansequence can1 -r -v -i 0x123              (receiver, terminal 1)
+    cansequence can0 -p --loop=1000 -i 0x123     (sender, terminal 2)
+    cansniffer -b -c can1                        (track changing payload bits)
+    canplayer -I capture.log vcan0=can1          (replay on virtual CAN)
+    canerrsim vcan0 NoAck                        (simulate error notification)
+    canerrsim vcan0 BusOff                       (does not change hardware state)
+    # See CAN/SocketCAN_errors.txt and CAN/Troubleshooting.txt for fault analysis.
+
+Virtual CAN                             Full: Linux/Networking/ip.txt
+    modprobe vcan
+    ip link add dev vcan0 type vcan
+    ip link set vcan0 up
+    candump vcan0                                (terminal 1)
+    cansend vcan0 123#01020304                    (terminal 2)
+    # No physical arbitration, wiring or transceiver fault testing.
+
+3. BOARD BRING-UP / HARDWARE DEBUGGING (TARGET UNLESS NOTED)
+----------------------------------------------------------
+Kernel and drivers                      Full: Linux/System/{dmesg,lsmod,modinfo,modprobe,uname}.txt
+    uname -r                                    (running kernel version)
+    dmesg | grep -iE 'can|flexcan|regulator|pinctrl|gpio'
+                                                (driver/power/pin messages)
+    dmesg -w                                    (follow kernel log)
+    lsmod                                       (loaded modules; excludes built-ins)
+    modinfo flexcan                             (module info, if modular)
+    modprobe --show-depends flexcan              (module dependencies)
+    ls /sys/class/net                           (network devices)
+    readlink -f /sys/class/net/can0/device/driver (bound driver)
+
+Device tree / pinctrl / regulators      Full: Embedded/{debugfs,dtc}.txt
+    mountpoint /sys/kernel/debug
+    # If not mounted and kernel supports debugfs:
+    mount -t debugfs debugfs /sys/kernel/debug
+    cat /sys/kernel/debug/pinctrl/*/pinmux-pins  (pin mux/ownership)
+    cat /sys/kernel/debug/gpio                   (GPIO state/consumers)
+    cat /sys/kernel/debug/regulator/regulator_summary (power rails)
+    cat /sys/kernel/debug/clk/clk_summary        (clock rates/enables)
+    dtc -I fs -O dts -o /tmp/running.dts /sys/firmware/devicetree/base
+    grep -inE 'flexcan|425b0000|can-standby|can-stby' /tmp/running.dts
+                                                 (inspect live tree)
+    # Host: dtc -I dtb -O dts -o decoded.dts <path-to-dtb>
+    # Verify actual deployed DTB; editing work-shared alone is not persistent.
+
+GPIO / I2C                              Full: Embedded/<command>.txt
+    gpiodetect                                  (GPIO chips)
+    gpioinfo                                    (line consumers/direction)
+    gpioinfo -c gpiochip0                        (libgpiod v2)
+    i2cdetect -l                                (I2C adapters)
+    # Only on a known-safe bus: i2cdetect -y 3 (active probing can affect devices).
+    # Board-specific pin mux and I2C4: Embedded/IMX91-GPIO-I2C.txt
+
+Serial console (host)                   Full: Embedded/minicom.txt
+    ls /dev/ttyACM* /dev/ttyUSB*                 (find serial devices)
+    sudo fuser -v /dev/ttyACM1                   (identify port owner)
+    sudo minicom -D /dev/ttyACM1 -b 115200       (serial console; Ctrl-A X exits)
+
+4. LINUX - FREQUENT OPERATIONS
+------------------------------
+Networking                              Full: Linux/Networking/<command>.txt
+    ip -br addr                                 (IP addresses)
+    ip route                                    (routes)
+    ip route get 8.8.8.8                        (selected route)
+    ss -tulpn                                   (listening ports/processes)
+    ping -c 3 <board-ip>                         (connectivity)
+    ssh root@<board-ip>                          (remote shell)
+    scp ./can-tool root@<board-ip>:/tmp/          (deploy test binary)
+    # NXP Wi-Fi bring-up: Embedded/IMX91-WIFI.txt
+
+Processes and logs                      Full: Linux/System/<command>.txt
+    jobs -l                                     (background jobs in current shell)
+    fg %1                                       (foreground job; Ctrl-C stops)
+    pgrep -a cangen                             (find generators)
+    kill %1                                     (stop job 1 in current shell)
+    systemctl status <service>                  (service status)
+    journalctl -u <service> -b                   (current boot service logs)
+    strace -e trace=socket,bind,setsockopt,recvmsg candump can0
+                                                 (inspect SocketCAN system calls)
+    # stdout > file; stderr 2> file; both > file 2>&1; append >> file.
+    # Full: Linux/Shell_Redirection.txt
+
+5. BUILD, DEPLOY AND FLASH
+-------------------------
+Rust cross-build (host)                 Full: Yocto/cargo.txt
+    cargo check
+    cargo build --release --target aarch64-unknown-linux-gnu
+    file target/aarch64-unknown-linux-gnu/release/can-tool
+    # Requires compatible ARM64 toolchain/linker/sysroot; prefer matching SDK.
+    # Copy using scp above, then on target: /tmp/can-tool --help
+
+SD image flashing (host)                Full: Yocto/Flashing.txt
+    lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS     (verify SD device)
+    # Unmount all SD partitions. ONLY use the verified removable disk:
+    # zstdcat image.wic.zst | sudo dd of=/dev/sdX bs=1M status=progress conv=fsync
+    # sync
+    # Destructive raw write. Do not assume /dev/sda or /dev/sdb.
+
+LOCAL VERSION NOTES
+-------------------
+Commands are selected from the full references, with a few additional read-only
+bring-up examples. They are not executed on your hardware. BusyBox, kernel,
+libgpiod and can-utils options may differ. Use local help for exact syntax.

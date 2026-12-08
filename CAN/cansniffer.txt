@@ -1,0 +1,37 @@
+cansniffer - CAN diagnostic utility
+=============================================
+
+Usage: cansniffer [options] <interface>
+Options:
+    -c              Highlight changed data in color
+    -b              Start with binary display
+    -8              Compact binary view for extended identifiers
+    -B              Binary view with spacing
+    -e              Force extended identifier display
+    -q              Start with identifiers disabled
+    -r <name>       Load saved filter/notch settings
+    -f <mode>       FD: 0=off, 1=on, 2=auto
+    -t <time>       Identifier display timeout in 10 ms units; 0=off
+
+Interactive commands (press Enter after each):
+    q               Quit
+    b               Switch binary/hex display
+    c               Switch color highlighting
+    @               Switch ASCII display
+    #               Ignore currently highlighted changing bits (notch)
+    *               Clear notches
+    a / n           Enable / disable all standard identifiers
+    A / N           Enable / disable all extended identifiers
+    wNAME / rNAME   Save / restore settings
+
+Useful for tracking changing counters, status bits and sensor readings.
+
+Examples:
+    cansniffer -c can1
+        (Highlight changing bytes)
+    cansniffer -b -c can1
+        (Binary view of changing bits)
+
+Reference: https://github.com/linux-can/can-utils/blob/v2025.01/cansniffer.c
+Check installed usage; canerrsim may differ by version.
+Use traffic generation/replay only on an isolated test bus.

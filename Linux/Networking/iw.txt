@@ -1,0 +1,15 @@
+iw - wireless configuration
+===========================
+
+Usage: iw dev <interface> <command>
+
+Options / commands:
+    scan  Scan networks
+    link  Association status
+    station dump  Peer statistics
+
+Examples:
+    iw dev
+    iw dev mlan0 scan | grep SSID
+    iw dev mlan0 link
+    iw dev mlan0 station dump

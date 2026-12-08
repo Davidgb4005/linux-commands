@@ -1,0 +1,17 @@
+ethtool - network driver information
+====================================
+
+Usage: ethtool [options] <interface>
+
+Options / commands:
+    -i  Driver details
+    -S  Driver statistics
+    -k  Offload features
+
+Notes:
+    CAN support depends on driver; many Ethernet options do not apply.
+
+Examples:
+    ethtool -i can0
+    ethtool -S can0
+    ethtool eth0

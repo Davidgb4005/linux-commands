@@ -1,0 +1,11 @@
+gpiodetect - enumerate GPIO chips
+=================================
+
+Usage: gpiodetect
+
+Options / commands:
+    No common options.
+
+Examples:
+    gpiodetect
+    ls -l /dev/gpiochip*

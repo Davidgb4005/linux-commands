@@ -1,0 +1,70 @@
+candump - CAN diagnostic utility
+=============================================
+
+Usage: candump [options] <interface>[,filter] ...
+Options:
+    -t <type>       Timestamp format: a=absolute, A=absolute with date,
+                    d=delta from previous frame, z=time since first frame
+    -H              Request hardware timestamps (driver support required)
+    -e              Interpret SocketCAN error frames in readable form
+    -x              Include RX/TX direction and FD flags
+    -d              Report socket receive-queue drops
+    -r <size>       Request socket receive buffer size in bytes
+    -i              Print payload as binary
+    -a              Include ASCII representation
+    -S              Reverse displayed payload byte order
+    -c              Increase terminal color level
+    -8              Include raw Classical CAN DLC information
+    -l              Record to an automatically named log file
+    -L              Write replay-compatible log format to stdout
+    -n <count>      Exit after receiving this many frames
+    -T <ms>         Exit after this much time without a received frame
+    -D              Continue when a monitored interface goes down
+
+Filters (hexadecimal):
+    ID:MASK         Accept when (received_id & MASK) == (ID & MASK)
+    ID~MASK         Invert the matching condition
+    #MASK           Subscribe to matching CAN error classes
+    j or J          Combine normal filters with AND instead of OR
+
+    0:0             Accept every normal frame
+    0~0             Reject every normal frame
+    123:7FF         Match the lower 11 identifier bits (includes possible EFF)
+    123:C00007FF    Match only standard data frames with ID 123
+    123:700         Match identifier group 100-1FF (low 11 bits)
+    #FFFFFFFF       Receive all supported error classes
+    #00000020       Receive ACK error notifications
+    #00000040       Receive bus-off notifications
+    #00000060       Receive ACK OR bus-off notifications
+
+Notes:
+    -e changes presentation; it does not subscribe to error frames.
+    Error reporting depends on the driver and controller configuration.
+    SocketCAN error messages are kernel notifications, not ordinary wire frames.
+    A receive-queue drop is not necessarily a CAN protocol error.
+
+Examples:
+    candump -ta -x can1
+        (Monitor RX with timestamps and direction)
+    candump -e -ta -x 'can0,0:0,#FFFFFFFF' 'can1,0:0,#FFFFFFFF'
+        (All traffic and errors on both interfaces)
+    candump -e -ta 'can0,0~0,#FFFFFFFF'
+        (Errors only)
+    candump -e 'can0,0~0,#00000060'
+        (ACK and bus-off notifications only)
+    candump -e -tA 'can0,0~0,#FFFFFFFF' | tee can-errors.txt
+        (Display and log decoded errors)
+    candump -e -ta 'can0,0:0,#FFFFFFFF' > all-frames.txt
+        (Save output)
+    candump -L can1 > capture.log
+        (Replay-compatible log; Ctrl-C before replay)
+    candump -l can1
+        (Automatically named log)
+    candump -d -r 262144 can1
+        (Check socket drops with larger receive buffer)
+    candump can1,123:C00007FF
+        (Standard data frames with ID 123)
+
+Reference: https://github.com/linux-can/can-utils/blob/v2025.01/candump.c
+Check installed usage; canerrsim may differ by version.
+Use traffic generation/replay only on an isolated test bus.

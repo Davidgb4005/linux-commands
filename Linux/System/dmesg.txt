@@ -1,0 +1,18 @@
+dmesg - kernel log
+==================
+
+Usage: dmesg [options]
+
+Options / commands:
+    -w  Follow new messages
+    -T  Human-readable timestamps
+    -l <levels>  Filter levels
+
+Notes:
+    Access may require root; timestamps with -T may be inaccurate after suspend.
+
+Examples:
+    sudo dmesg | grep -iE 'can|flexcan'
+    sudo dmesg -w
+    sudo dmesg -T | tail -50
+    sudo dmesg -l err,warn

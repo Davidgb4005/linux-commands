@@ -1,0 +1,17 @@
+wpa_supplicant - Wi-Fi authentication
+=====================================
+
+Usage: wpa_supplicant [options]
+
+Options / commands:
+    -B  Background
+    -i <iface>  Interface
+    -c <file>  Configuration
+    -d  Debug (foreground useful)
+
+Notes:
+    Use one supplicant instance per interface; see Embedded/IMX91-WIFI.txt. Do not expose credentials.
+
+Examples:
+    wpa_supplicant -B -i mlan0 -c /etc/wpa_supplicant/wpa_supplicant-mlan0.conf
+    wpa_supplicant -d -i mlan0 -c /etc/wpa_supplicant/wpa_supplicant-mlan0.conf

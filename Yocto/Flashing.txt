@@ -1,0 +1,20 @@
+Flashing i.MX91 SD images
+========================
+WARNING: raw writes destroy existing data. Verify device by model, size and
+mountpoints, and unmount all its partitions. Never assume /dev/sda or /dev/sdb.
+
+Examples:
+    lsblk -o NAME,SIZE,MODEL,TRAN,MOUNTPOINTS
+    # Replace sdX only with the verified removable SD device.
+    zstdcat image.wic.zst | sudo dd of=/dev/sdX bs=1M status=progress conv=fsync
+    sync
+
+Bootloader-only procedure from original notes:
+    cd /home/dave/yocto/imx91/build/tmp/deploy/images
+    find . -name 'imx-boot-imx91-11x11-lpddr4-frdm-sd.bin-flash_singleboot'
+    # Do NOT blindly write this binary at offset zero as in the old notes.
+    # Use the exact board/BSP documented bootloader offset and layout, or
+    # flash the complete WIC image, which normally includes bootloader layout.
+    # A bootloader binary alone is not a complete bootable OS image.
+
+    if= source, of= destination, bs= block size, conv=fsync flushes writes.

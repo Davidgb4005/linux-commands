@@ -1,0 +1,14 @@
+lsusb - USB discovery
+=====================
+
+Usage: lsusb [options]
+
+Options / commands:
+    -t  USB topology
+    -v  Detailed descriptors
+    -d <vendor:product>  Filter IDs
+
+Examples:
+    lsusb
+    lsusb -t
+    sudo lsusb -v

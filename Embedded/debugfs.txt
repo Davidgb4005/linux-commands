@@ -1,0 +1,24 @@
+debugfs - kernel hardware diagnostics
+=====================================
+
+Usage: mount -t debugfs debugfs /sys/kernel/debug
+
+Options / commands:
+    pinctrl/*/pinmux-pins  Pin mux ownership
+    pinctrl/*/pins        Available pins
+    gpio                  GPIO consumers and direction
+    regulator/regulator_summary  Regulator state
+    clk/clk_summary       Clock state
+
+Notes:
+    Root and kernel support may be required. Debugfs is not a stable userspace ABI.
+
+Examples:
+    mountpoint /sys/kernel/debug
+    # Mount if not already mounted and supported:
+    mount -t debugfs debugfs /sys/kernel/debug
+    cat /sys/kernel/debug/pinctrl/*/pinmux-pins
+    cat /sys/kernel/debug/pinctrl/*/pins
+    cat /sys/kernel/debug/gpio
+    cat /sys/kernel/debug/regulator/regulator_summary
+    cat /sys/kernel/debug/clk/clk_summary

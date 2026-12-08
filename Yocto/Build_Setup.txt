@@ -1,0 +1,32 @@
+Yocto environment and image build
+==================================
+Original i.MX91 paths preserved as examples; choose actual build directory.
+
+Initialize NXP build (from BSP root):
+    cd ~/yocto/imx91
+    source ./imx-setup-release.sh -b build
+    # Or for the existing minimal configuration:
+    source ./imx-setup-release.sh -b build-minimal
+    # NXP script may need MACHINE/DISTRO on a new configuration.
+
+Initialize QEMU build:
+    source sources/poky/oe-init-build-env build-qemuarm64
+    # In conf/local.conf:
+    MACHINE ??= "qemuarm64"
+    DL_DIR = "/home/dave/yocto/imx91/downloads"
+    SSTATE_DIR = "/home/dave/yocto/imx91/build/sstate-cache"
+
+Build:
+    pwd
+    bitbake core-image-minimal
+    # Locate output under tmp/deploy/images/<machine>/.
+    find tmp/deploy/images -name '*.wic*'
+
+Useful configuration (local.conf or custom image/layer as appropriate):
+    IMAGE_INSTALL:append = " can-utils can-utils-cantest"
+    # Optional disk-space saving (removes recipe work files after builds):
+    INHERIT += "rm_work"
+    # Preserve kernel work directory if needed for debugging:
+    RM_WORK_EXCLUDE += "linux-imx"
+
+See bitbake.txt, bitbake-layers.txt, devtool.txt and oe-pkgdata-util.txt.

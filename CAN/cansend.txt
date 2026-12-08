@@ -1,0 +1,40 @@
+cansend - CAN diagnostic utility
+=============================================
+
+Usage: cansend <interface> <frame>
+Frame formats:
+    ID#DATA         Classical CAN data frame
+    ID#R            Remote transmission request (Classical CAN only)
+    ID#R<LENGTH>    Remote request with DLC 0-8
+    ID##FLAGSDATA   CAN FD frame, flags are one hex digit
+
+    ID              3 hex digits for standard, 8 for extended format
+    DATA            0-8 bytes for Classical CAN; up to 64 for CAN FD
+                    Each byte uses two hex digits; dots are optional
+    FLAGS           0 = no BRS, 1 = BRS, 2 = ESI, 3 = BRS + ESI
+                    ESI behavior on real hardware is controller-dependent.
+
+Examples of frame arguments:
+    123#01020304    Standard frame, four bytes
+    00000123#AB    Extended frame, one byte
+    123#R8         Remote request, DLC 8
+    123##101020304 CAN FD frame with BRS, four bytes
+
+A successful cansend means the kernel accepted the write, not that a peer
+necessarily acknowledged the frame. Use actual reception and error reports.
+
+Examples:
+    cansend can0 123#0102030405060708
+        (Single standard frame; monitor with candump can1)
+    cansend vcan0 123#01020304
+        (Virtual test)
+    cansend can0 00000123#AB
+        (Extended frame)
+    cansend can0 123#R8
+        (Remote request)
+    cansend can0 123##101020304
+        (FD with BRS; FD configured first)
+
+Reference: https://github.com/linux-can/can-utils/blob/v2025.01/cansend.c
+Check installed usage; canerrsim may differ by version.
+Use traffic generation/replay only on an isolated test bus.

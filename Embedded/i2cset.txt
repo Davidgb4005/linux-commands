@@ -1,0 +1,14 @@
+i2cset - write I2C register
+===========================
+
+Usage: i2cset [options] <bus> <address> <register> <value> [mode]
+
+Options / commands:
+    -y  Skip prompt
+    mode b=byte data, w=word data
+
+Notes:
+    Illustrative only; writes can change hardware state. Verify device register map; avoid -f.
+
+Examples:
+    i2cset 3 0x48 0x01 0x00 b

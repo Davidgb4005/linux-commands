@@ -1,0 +1,17 @@
+readelf - inspect ELF binaries
+==============================
+
+Usage: readelf [options] <file>
+
+Options / commands:
+    -h  ELF header
+    -l  Program headers
+    -d  Dynamic section
+
+Notes:
+    Inspect target binaries without executing them.
+
+Examples:
+    readelf -h ./can-tool
+    readelf -l ./can-tool | grep interpreter
+    readelf -d ./can-tool

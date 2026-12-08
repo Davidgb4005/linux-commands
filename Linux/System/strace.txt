@@ -1,0 +1,18 @@
+strace - trace system calls
+===========================
+
+Usage: strace [options] <program>
+
+Options / commands:
+    -f  Follow children
+    -p <pid>  Attach
+    -e trace=<calls>  Select calls
+    -o <file>  Save trace
+    -c  Summary
+
+Notes:
+    Tracing can alter application timing; may need package and permissions.
+
+Examples:
+    strace -e trace=socket,bind,setsockopt,recvmsg candump can0
+    strace -f -o trace.txt ./can-tool dump can0

@@ -1,0 +1,12 @@
+ssh - remote shell
+==================
+
+Usage: ssh [options] user@host
+
+Options / commands:
+    -p <port>  Port
+    -v  Verbose diagnostics
+
+Examples:
+    ssh root@<target-ip>
+    ssh -v root@<target-ip>

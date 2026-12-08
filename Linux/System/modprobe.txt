@@ -1,0 +1,20 @@
+modprobe - load or unload kernel modules
+========================================
+
+Usage: modprobe [options] <module> [parameters]
+
+Options / commands:
+    -r  Remove module
+    -v  Verbose
+    -n  Dry run
+    --show-depends  Show dependencies
+
+Notes:
+    NXP moal parameter is BSP-specific; unloading active drivers can disconnect devices.
+
+Examples:
+    sudo modprobe ch341
+    sudo modprobe cdc_acm
+    sudo modprobe vcan
+    modprobe moal mod_para=nxp/wifi_mod_para.conf
+    modprobe --show-depends flexcan

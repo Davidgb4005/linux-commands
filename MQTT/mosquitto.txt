@@ -1,0 +1,23 @@
+mosquitto - MQTT broker setup
+=============================
+
+Usage: mosquitto [options]
+
+Options / commands:
+    -c <file>  Config file
+    -v  Verbose logging
+    -p <port>  Listen port for simple command-line broker (version-dependent)
+
+Notes:
+    Original lab configuration allows unauthenticated access on all IPv4 interfaces. Prefer listener 1883 127.0.0.1 for local-only tests; require authentication/TLS for untrusted networks. Config path may differ.
+
+Examples:
+    cat /etc/mosquitto/mosquitto.conf
+    systemctl status mosquitto
+    journalctl -u mosquitto -f
+    ss -tulpn | grep :1883
+    # Isolated lab configuration ONLY (not production):
+    # listener 1883 0.0.0.0
+    # allow_anonymous true
+    # After editing actual broker configuration:
+    systemctl restart mosquitto

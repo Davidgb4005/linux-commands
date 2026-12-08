@@ -1,0 +1,23 @@
+devtool - modify recipe sources in workspace
+============================================
+
+Usage: devtool <command> [arguments]
+
+Options / commands:
+    modify <recipe>  Create source workspace
+    status  Active workspace recipes
+    build <recipe>  Build workspace recipe
+    finish <recipe> <layer>  Export committed changes into layer
+    reset <recipe>  Remove workspace override
+
+Notes:
+    Reset does not necessarily delete workspace sources. Finish requires destination layer; verify diff and generated patches.
+
+Examples:
+    devtool modify linux-imx
+    devtool status
+    devtool build linux-imx
+    # Commit tested source changes in workspace before finish:
+    devtool finish linux-imx /path/to/meta-custom
+    # Alternative: remove workspace override without exporting changes:
+    devtool reset linux-imx

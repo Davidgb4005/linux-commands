@@ -1,0 +1,16 @@
+ping - test IP connectivity
+===========================
+
+Usage: ping [options] <host>
+
+Options / commands:
+    -c <count>  Number of requests
+    -I <iface>  Source interface
+
+Notes:
+    An ICMP failure is not conclusive; DNS failure and connectivity failure differ.
+
+Examples:
+    ping -c 3 8.8.8.8
+    ping -c 3 google.ca
+    ping -I mlan0 -c 3 8.8.8.8

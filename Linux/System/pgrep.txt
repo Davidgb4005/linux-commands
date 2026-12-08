@@ -1,0 +1,13 @@
+pgrep - find process IDs
+========================
+
+Usage: pgrep [options] <pattern>
+
+Options / commands:
+    -a  Include command line
+    -x  Exact process name
+    -f  Match full command line
+
+Examples:
+    pgrep -a cangen
+    pgrep -x wpa_supplicant

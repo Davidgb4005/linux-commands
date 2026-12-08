@@ -1,0 +1,14 @@
+ps - process status
+===================
+
+Usage: ps [options]
+
+Options / commands:
+    aux  All processes, BSD format
+    -ef  Full listing
+    -p <pid>  Select process
+
+Examples:
+    ps aux | grep cangen
+    ps -ef
+    ps -p 1234 -o pid,stat,cmd

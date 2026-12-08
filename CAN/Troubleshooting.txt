@@ -1,0 +1,26 @@
+CAN physical-bus troubleshooting
+===============================
+Bench: i.MX95, can0 TX, can1 RX, 125 kbit/s. Isolated test bus only.
+
+1. Stop traffic generators (jobs -l; kill %job or kill PID).
+2. Power off and verify CAN-H/CAN-L continuity and termination: two 120-ohm
+   resistors at ends yield approximately 60 ohms across H/L. Check reference
+   ground, transceiver supply and enable/standby pins.
+3. Configure both interfaces using Linux/Networking/ip.txt.
+4. Terminal 1: watch -d -n 0.5 'ip -d -s link show can0; ip -d -s link show can1'
+   Terminal 2: candump -e -ta 'can0,0~0,#FFFFFFFF' 'can1,0~0,#FFFFFFFF'
+   Terminal 3: candump -ta -x can1
+   Terminal 4: cansend can0 123#0102030405060708
+5. ACK error: check active peer, bitrate, wiring and normal mode.
+   BIT0/BIT1: inspect power/standby, TXD/RXD and bus voltage.
+   CRC/STUFF/FORM: inspect timing, termination and signal integrity.
+6. Correct fault; restart if needed; repeat same transmission.
+7. Verify successful reception and stable TEC/REC, not just historical counts.
+8. Test sequence continuity and utilization with cansequence/canbusload.
+
+Notes:
+    Error-passive can still send, receive and ACK; listen-only cannot ACK.
+    Missing ACK alone can plateau at TEC 128 under CAN's passive exception.
+    Driver reporting varies. BERR-REPORTING is needed for detailed errors.
+    Local TX echo is not evidence of remote application processing.
+    Virtual CAN supports application testing but not physical faults.

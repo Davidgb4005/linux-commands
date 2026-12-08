@@ -1,0 +1,15 @@
+wget - download files
+=====================
+
+Usage: wget [options] <URL>
+
+Options / commands:
+    -O <file>  Output path
+    -c  Resume download
+
+Notes:
+    Replace placeholders before executing.
+
+Examples:
+    wget http://<server-ip>:8000/filename
+    wget -O can-tool http://192.168.8.185:8000/can-tool

@@ -1,0 +1,16 @@
+pkill - signal matching processes
+=================================
+
+Usage: pkill [options] <pattern>
+
+Options / commands:
+    -x  Exact process name
+    -TERM  Request termination
+    -f  Match full command line
+
+Notes:
+    May terminate multiple matching processes. Prefer a known PID.
+
+Examples:
+    pgrep -a cangen
+    pkill -x cangen

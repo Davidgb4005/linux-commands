@@ -1,0 +1,58 @@
+canbusload - CAN diagnostic utility
+=============================================
+
+Usage: canbusload [options] <interface>@<bitrate>[,<data-bitrate>] ...
+Options:
+    -r              Refresh the terminal in place
+    -t              Include wall-clock time
+    -b              Add a bar with 5% increments
+    -c              Colorize interface lines
+    -e              Count actual stuffed bits in observed frames
+    -i              Exclude stuffing overhead (default is worst-case estimate)
+    -s              Show min/max and 1/5/15-minute load averages
+                    Press r to reset the statistics
+    -v              Show load history visualization
+
+Output columns:
+    Interface    Frames   Total bits   Payload bits   BRS bits   Load
+    can0@125k       100        13500           6400          0    10%
+
+    Interface       Name and bitrate supplied on command line
+    Frames          Frames observed during approximately one second
+    Total bits      Estimated full frame length including protocol overhead
+    Payload bits    Application data bytes multiplied by eight
+    BRS bits        Portion of frame sent at the FD data bitrate
+    Load            Estimated occupied fraction of available bus time
+    Bar             T=local TX, R=RX, X=both directions, .=unused capacity
+
+Classical CAN load (%) = total observed bits / bitrate * 100 per second.
+CAN FD load accounts separately for nominal and data-phase bitrates.
+Counts restart each interval. Worst-case estimates can exceed 100%.
+The bar uses one direction character for the interval, not separate TX/RX shares.
+Exact stuffing calculation support depends on frame type and version.
+This is not a physical-layer analyzer: failed transmissions, error signaling
+and traffic missed by the monitoring socket may not be included.
+No built-in column-heading option in v2025.01.
+
+Examples:
+    canbusload can0@125000
+        (Basic utilization)
+    canbusload -r -t -b -e -s can0@125000 can1@125000
+        (Both interfaces, exact stuffing where supported, history)
+    canbusload -r -t -b -i can0@125000
+        (Ignore stuffing for comparison)
+    canbusload -r -t -b can0@500000,2000000
+        (FD, nominal and data-phase rates)
+
+    Labelled columns (single interface; no -r, -t, -s or -v):
+    canbusload -b -e can0@125000 | awk '
+    NF >= 6 && $1 ~ /@/ {
+        printf "\033[2J\033[H"
+        printf "%-14s %8s %10s %10s %10s %6s\n", "Interface", "Frames", "Total bits", "Payload", "BRS bits", "Load"
+        printf "%-14s %8s %10s %10s %10s %6s %s\n", $1,$2,$3,$4,$5,$6,$7
+        fflush()
+    }' 
+
+Reference: https://github.com/linux-can/can-utils/blob/v2025.01/canbusload.c
+Check installed usage; canerrsim may differ by version.
+Use traffic generation/replay only on an isolated test bus.

@@ -1,0 +1,30 @@
+SocketCAN error masks and payload
+=================================
+
+Defined in linux/can/error.h. Values are hexadecimal and can be ORed.
+    00000001  TX timeout
+    00000002  Arbitration lost
+    00000004  Controller problem
+    00000008  Protocol violation
+    00000010  Transceiver problem
+    00000020  ACK error
+    00000040  Bus-off
+    00000080  Bus error
+    00000100  Restarted
+    00000200  Error counter information
+
+Error frame data bytes (interpret only if relevant class flag is present):
+    data[0]   Arbitration loss position
+    data[1]   Controller error status
+    data[2]   Protocol violation type
+    data[3]   Protocol violation location
+    data[4]   Transceiver status
+    data[5]   Reserved
+    data[6]   TEC
+    data[7]   REC
+
+Examples:
+    candump -e 'can0,0~0,#FFFFFFFF'
+    candump -e 'can0,0~0,#00000060'
+    canerrsim vcan0 NoAck
+    (See candump.txt and canerrsim.txt.)

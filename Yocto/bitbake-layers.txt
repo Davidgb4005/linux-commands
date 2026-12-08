@@ -1,0 +1,18 @@
+bitbake-layers - inspect and manage layers
+==========================================
+
+Usage: bitbake-layers <command> [arguments]
+
+Options / commands:
+    show-layers  Active layers
+    show-recipes [recipe]  Recipes and providers
+    show-appends  Applied bbappends
+    show-overlayed  Overlayed recipes
+    add-layer <path>  Add to bblayers.conf
+    remove-layer <path>  Remove layer
+
+Examples:
+    bitbake-layers show-layers
+    bitbake-layers show-recipes can-utils
+    bitbake-layers show-appends | grep linux-imx
+    bitbake-layers add-layer /path/to/meta-custom

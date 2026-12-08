@@ -1,0 +1,17 @@
+ss - inspect sockets and ports
+==============================
+
+Usage: ss [options]
+
+Options / commands:
+    -t  TCP
+    -u  UDP
+    -l  Listening
+    -p  Processes
+    -n  Numeric addresses/ports
+    -a  All sockets
+
+Examples:
+    sudo ss -tulpn
+    sudo ss -tulpn | grep :1883
+    ss -tan

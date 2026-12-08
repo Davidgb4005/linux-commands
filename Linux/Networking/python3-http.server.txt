@@ -1,0 +1,16 @@
+python3-http.server - temporary HTTP file server
+================================================
+
+Usage: python3 -m http.server [port] [options]
+
+Options / commands:
+    --bind <address>  Listen address
+    --directory <path>  Serve directory
+
+Notes:
+    Use trusted lab network only; exposes files without authentication.
+
+Examples:
+    cd /path/to/files
+    python3 -m http.server 8000
+    python3 -m http.server 8000 --directory /path/to/files

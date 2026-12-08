@@ -1,0 +1,13 @@
+watch - repeat a command
+========================
+
+Usage: watch [options] command
+
+Options / commands:
+    -n <seconds>  Refresh interval
+    -d            Highlight changes
+    -t            Hide heading
+
+Examples:
+    watch -d -n 0.5 'ip -d -s link show can0'
+    watch -n 1 'cat /proc/meminfo | head'

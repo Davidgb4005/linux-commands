@@ -1,0 +1,14 @@
+gpioget - read GPIO line
+========================
+
+Usage: gpioget [options] <line> ...
+
+Options / commands:
+    -c <chip>  Select chip (v2)
+    --as-is  Avoid forcing input direction (v2, if supported)
+
+Notes:
+    Line offsets are per chip, not legacy global GPIO numbers. v1 uses gpioget gpiochip0 2.
+
+Examples:
+    gpioget -c gpiochip0 2

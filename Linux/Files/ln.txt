@@ -1,0 +1,15 @@
+ln - create links
+=================
+
+Usage: ln [options] <target> <link>
+
+Options / commands:
+    -s  Symbolic link
+
+Notes:
+    Target first, link name second.
+
+Examples:
+    ln -s /usr/cscode code
+    ln -s /path/to/common/sources sources
+    readlink -f sources

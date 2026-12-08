@@ -1,0 +1,19 @@
+repo - manage NXP manifest repositories
+=======================================
+
+Usage: repo <command> [options]
+
+Options / commands:
+    status  Working tree status
+    manifest -r  Resolved revision manifest
+    sync  Synchronize projects to manifest
+    forall -c <command>  Run in projects
+
+Notes:
+    Preserve local modifications before syncing. Pin revisions for reproducible builds.
+
+Examples:
+    repo status
+    repo manifest -r -o pinned-manifest.xml
+    repo sync
+    repo forall -c 'git status --short'

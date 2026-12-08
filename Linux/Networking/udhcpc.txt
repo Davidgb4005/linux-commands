@@ -1,0 +1,17 @@
+udhcpc - BusyBox DHCP client
+============================
+
+Usage: udhcpc [options]
+
+Options / commands:
+    -i <iface>  Interface
+    -f  Foreground
+    -n  Exit if lease unavailable
+    -q  Exit after lease
+
+Notes:
+    Avoid starting competing DHCP clients. Check local BusyBox help.
+
+Examples:
+    udhcpc -i mlan0
+    udhcpc -f -n -i mlan0

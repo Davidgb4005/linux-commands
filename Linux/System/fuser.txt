@@ -1,0 +1,16 @@
+fuser - identify processes using files
+======================================
+
+Usage: fuser [options] <file>
+
+Options / commands:
+    -v  Verbose
+    -k  Signal processes (SIGKILL by default)
+    -TERM  Use SIGTERM with -k
+
+Notes:
+    Inspect before terminating; these are device files, not sockets.
+
+Examples:
+    sudo fuser -v /dev/ttyACM0 /dev/ttyACM1
+    sudo fuser -k -TERM /dev/ttyACM1

@@ -1,0 +1,14 @@
+i2cget - read I2C register
+==========================
+
+Usage: i2cget [options] <bus> <address> [register] [mode]
+
+Options / commands:
+    -y  Skip prompt
+    mode b=byte data, w=word data
+
+Notes:
+    Illustrative address/register only; verify datasheet. Do not force access to kernel-owned device.
+
+Examples:
+    i2cget 3 0x48 0x00 b

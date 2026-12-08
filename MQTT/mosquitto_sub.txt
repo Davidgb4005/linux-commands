@@ -1,0 +1,22 @@
+mosquitto_sub - subscribe to MQTT messages
+==========================================
+
+Usage: mosquitto_sub [options] -t <topic>
+
+Options / commands:
+    -h <host>  Broker
+    -p <port>  Port (1883 default without TLS)
+    -t <topic>  Topic/filter
+    -v  Print topic and payload
+    -q 0|1|2  QoS
+    -C <count>  Exit after count messages
+    -u <user>  Username
+    --cafile <file>  Trusted CA for TLS
+
+Notes:
+    Use the same broker for pub and sub. # and + are subscription wildcards.
+
+Examples:
+    mosquitto_sub -h 10.125.148.147 -p 1883 -t test/topic
+    mosquitto_sub -h 192.168.8.211 -t "test/#" -v
+    mosquitto_sub -h 192.168.8.211 -t test/topic -q 1 -C 1

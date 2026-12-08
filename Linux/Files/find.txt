@@ -1,0 +1,14 @@
+find - search directory tree
+============================
+
+Usage: find <path> [tests]
+
+Options / commands:
+    -maxdepth <n>  Limit depth
+    -type f|d  File or directory
+    -name <pattern>  Name match
+
+Examples:
+    find . -maxdepth 3 -type d -name rootfs
+    find tmp/deploy/images -name "*.dtb"
+    find /dev -name "ttyACM*"

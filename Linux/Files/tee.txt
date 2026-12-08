@@ -1,0 +1,11 @@
+tee - copy stdin to stdout and file
+===================================
+
+Usage: tee [options] <file>
+
+Options / commands:
+    -a  Append instead of overwrite
+
+Examples:
+    candump -e -ta 'can0,0~0,#FFFFFFFF' | tee can-errors.txt
+    dmesg | tee kernel-log.txt

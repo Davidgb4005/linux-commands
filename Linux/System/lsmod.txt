@@ -1,0 +1,14 @@
+lsmod - loaded kernel modules
+=============================
+
+Usage: lsmod
+
+Options / commands:
+    No common options.
+
+Notes:
+    Built-in drivers do not appear in lsmod.
+
+Examples:
+    lsmod
+    lsmod | grep -E 'flexcan|moal|can'

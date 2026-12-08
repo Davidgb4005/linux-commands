@@ -1,0 +1,17 @@
+lsof - list open files and sockets
+==================================
+
+Usage: lsof [options]
+
+Options / commands:
+    -p <pid>  Process files
+    -i        Internet sockets
+    -nP       No host/port name lookup
+
+Notes:
+    May need to install lsof separately.
+
+Examples:
+    sudo lsof /dev/ttyACM1
+    sudo lsof -nP -iTCP:1883
+    lsof -p 1234

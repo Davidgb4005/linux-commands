@@ -1,0 +1,13 @@
+df - filesystem capacity
+========================
+
+Usage: df [options] [path]
+
+Options / commands:
+    -h  Human-readable
+    -i  Inode usage
+
+Examples:
+    df -h
+    df -h .
+    df -i

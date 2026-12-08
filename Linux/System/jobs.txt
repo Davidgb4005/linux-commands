@@ -1,0 +1,19 @@
+jobs - shell background jobs
+============================
+
+Usage: jobs [options]
+
+Options / commands:
+    -l  Include PIDs
+    -p  Print PIDs
+
+Notes:
+    Job numbers apply to the shell that launched the job.
+
+Examples:
+    cangen can0 > /dev/null &
+    PID=$!
+    jobs -l
+    fg %1
+    # Ctrl-C stops foreground job
+    # Alternatively: kill "$PID"

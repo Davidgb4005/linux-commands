@@ -1,0 +1,17 @@
+i2cdetect - discover I2C buses and addresses
+============================================
+
+Usage: i2cdetect [options] [bus]
+
+Options / commands:
+    -l  List adapters
+    -F <bus>  Adapter functionality
+    -y <bus>  Scan without confirmation
+
+Notes:
+    Scanning sends probe transactions and may disturb some devices. Use only known safe buses; UU means kernel-owned address.
+
+Examples:
+    i2cdetect -l
+    i2cdetect -F 3
+    i2cdetect -y 3

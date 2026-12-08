@@ -1,0 +1,29 @@
+cansequence - CAN diagnostic utility
+=============================================
+
+Usage: cansequence [interface] [options]
+Options:
+    -r, --receive       Check incoming sequence numbers
+    -i, --identifier=ID Select identifier (default 2; use 0x prefix for hex)
+    --loop=COUNT        Limit transmissions
+    -p, --poll          Wait for TX queue availability
+    -q, --quit <num>    Stop after this many sequence errors
+    -v, --verbose       Increase reporting level (repeatable)
+    -e, --extended      Use extended identifiers
+    -f, --canfd         Enable FD mode
+    -s, --strict        Reject Classical frames while in FD mode
+    -b, --brs           Send FD with bitrate switching
+
+Run a receiver first, then the transmitter with the same identifier.
+Sequence discontinuities can reveal application-level packet loss even
+when the hardware protocol counters are clean.
+
+Examples:
+    cansequence can1 -r -v -i 0x123
+        (Terminal 1: receiver)
+    cansequence can0 -p --loop=1000 -i 0x123
+        (Terminal 2: send 1000 sequenced messages)
+
+Reference: https://github.com/linux-can/can-utils/blob/v2025.01/cansequence.c
+Check installed usage; canerrsim may differ by version.
+Use traffic generation/replay only on an isolated test bus.

@@ -1,0 +1,26 @@
+Yocto local DEB feed (lab only)
+==============================
+Requires package_deb output and apt/package-management support on target.
+
+Build host:
+    bitbake <recipe>
+    bitbake package-index
+    cd tmp/deploy/deb
+    python3 -m http.server 8000
+
+Target:
+    vi /etc/apt/sources.list
+    # Original example host; only include architectures present in your feed
+    # and compatible with this target. trusted=yes disables signature checks;
+    # use only on an isolated trusted development network.
+    deb [trusted=yes] http://192.168.8.185:8000/all ./
+    deb [trusted=yes] http://192.168.8.185:8000/armv8a ./
+    deb [trusted=yes] http://192.168.8.185:8000/armv8a-mx91 ./
+    deb [trusted=yes] http://192.168.8.185:8000/imx91_11x11_lpddr4_frdm ./
+    # Original notes also listed cortexa9t2hf-neon and cortexa9t2hf-neon-mx6qdl;
+    # these are 32-bit architectures, not automatically appropriate for i.MX91.
+    apt update
+    apt-cache policy can-utils-cantest
+    apt install can-utils-cantest
+
+Rebuild package-index after generating new packages. Do not mix incompatible BSP feeds.

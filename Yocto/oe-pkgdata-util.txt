@@ -1,0 +1,19 @@
+oe-pkgdata-util - inspect generated package metadata
+====================================================
+
+Usage: oe-pkgdata-util <command> [arguments]
+
+Options / commands:
+    list-pkgs  Runtime package names
+    list-pkg-files <package>  Files in package
+    find-path <path>  Find package owning path
+    lookup-recipe <package>  Find recipe
+
+Notes:
+    Package data must already exist. In upstream Walnascar, canbusload is in can-utils-cantest; confirm your BSP. IMAGE_INSTALL:append = " can-utils can-utils-cantest"
+
+Examples:
+    oe-pkgdata-util find-path /usr/bin/canbusload
+    oe-pkgdata-util list-pkgs | grep can-utils
+    oe-pkgdata-util list-pkg-files can-utils-cantest
+    oe-pkgdata-util lookup-recipe can-utils-cantest

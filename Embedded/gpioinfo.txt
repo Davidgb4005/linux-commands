@@ -1,0 +1,14 @@
+gpioinfo - inspect GPIO lines
+=============================
+
+Usage: gpioinfo [options] [line ...]
+
+Options / commands:
+    -c <chip>  Select chip (libgpiod v2)
+
+Notes:
+    Check consumer and direction; do not override kernel-owned lines.
+
+Examples:
+    gpioinfo
+    gpioinfo -c gpiochip0

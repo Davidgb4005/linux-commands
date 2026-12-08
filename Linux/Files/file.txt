@@ -1,0 +1,14 @@
+file - identify file type
+=========================
+
+Usage: file <file>
+
+Options / commands:
+    -L  Follow symlinks
+
+Notes:
+    Useful for checking ARM64 versus x86 binaries.
+
+Examples:
+    file ./can-tool
+    file /boot/Image

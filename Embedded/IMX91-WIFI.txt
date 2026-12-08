@@ -1,0 +1,81 @@
+NXP FRDM i.MX91 Wi-Fi setup and troubleshooting
+===============================================
+Board-specific procedure from NXP-FRDM-IMX91-WIFI.txt. Credentials replaced
+with placeholders; replace them locally. Commands assume root on target.
+
+1. Connect to serial console (host)
+    sudo modprobe ch341
+    sudo modprobe cdc_acm
+    sudo minicom -D /dev/ttyACM1 -b 115200
+    sudo fuser -v /dev/ttyACM0 /dev/ttyACM1
+    # If necessary, terminate only the verified competing process:
+    sudo fuser -k -TERM /dev/ttyACM1
+    # Reset board with console open if appropriate.
+
+2. Load Wi-Fi driver and scan
+    modprobe moal mod_para=nxp/wifi_mod_para.conf
+    ip link
+    ip link set mlan0 up
+    iw dev mlan0 scan | grep SSID
+
+3. Configure WPA supplicant
+    mkdir -p /etc/wpa_supplicant
+    vi /etc/wpa_supplicant/wpa_supplicant-mlan0.conf
+    chmod 600 /etc/wpa_supplicant/wpa_supplicant-mlan0.conf
+
+    Configuration file:
+        ctrl_interface=/run/wpa_supplicant
+        update_config=1
+        country=CA
+        network={
+            ssid="<SSID>"
+            psk="<WIFI_PASSWORD>"
+            key_mgmt=WPA-PSK
+        }
+
+    Start ONE of the following, not both:
+        systemctl start wpa_supplicant@mlan0
+        wpa_supplicant -B -i mlan0 -c /etc/wpa_supplicant/wpa_supplicant-mlan0.conf
+    Systemd unit and configuration naming must match the installed BSP.
+    Check association before requesting DHCP:
+        iw dev mlan0 link
+        wpa_cli -i mlan0 status
+        udhcpc -i mlan0
+
+4. Connectivity checks
+    ip addr show mlan0
+    ip route
+    ping -c 3 8.8.8.8
+    cat /etc/resolv.conf
+    ping -c 3 google.ca
+    # If IP works but DNS fails, check the resolver/DHCP configuration.
+    # Temporary manual override only if resolv.conf is unmanaged:
+    printf 'nameserver 8.8.8.8\nnameserver 1.1.1.1\n' > /etc/resolv.conf
+    # Managed resolver files may be overwritten; preserve original settings.
+
+5. Reconnect when DHCP fails (local console; disconnects Wi-Fi)
+    # Stop the service or the specific manually started supplicant and DHCP client.
+    systemctl stop wpa_supplicant@mlan0
+    ip addr flush dev mlan0
+    ip route flush dev mlan0
+    ip neigh flush dev mlan0
+    ip link set mlan0 down
+    ip link set mlan0 up
+    systemctl start wpa_supplicant@mlan0
+    # Or launch the manual command from step 3 if no service is installed.
+    iw dev mlan0 link
+    udhcpc -i mlan0
+    ping -c 3 google.ca
+
+6. Route priority (original custom DHCP script example)
+    In the installed udhcpc hook that sets route metrics (check path, e.g.
+    /etc/udhcpc.d/50default), replace metric=10 with:
+        case "$interface" in
+            mlan0) metric=5 ;;
+            eth0) metric=10 ;;
+            eth1) metric=20 ;;
+            *) metric=30 ;;
+        esac
+    Lower metric is normally preferred for otherwise equivalent routes.
+    Verify actual hook path and that it consumes the metric variable.
+    Persist custom configuration in your Yocto layer for reproducible images.

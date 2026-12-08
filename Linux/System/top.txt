@@ -1,0 +1,12 @@
+top - live process resource usage
+=================================
+
+Usage: top [options]
+
+Options / commands:
+    -p <pid>  Select process
+    -d <seconds>  Refresh interval
+
+Examples:
+    top
+    top -p 1234

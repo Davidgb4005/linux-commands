@@ -1,0 +1,16 @@
+grep - search text
+==================
+
+Usage: grep [options] <pattern> [file]
+
+Options / commands:
+    -i  Ignore case
+    -n  Line numbers
+    -r  Recursive
+    -E  Extended regex
+    -A <n>  Lines after match
+
+Examples:
+    grep -A30 -n "gpio-leds" imx91-11x11-frdm.decompiled.dts
+    grep -R -n "reg_ext_5v" arch/arm64/boot/dts/freescale
+    dmesg | grep -iE "can|flexcan"

@@ -1,0 +1,39 @@
+i.MX91 FRDM GPIO and I2C4 bring-up
+==================================
+Board-specific example from original IMX91-GPIO.txt; verify board revision,
+pin ownership and bus numbering before applying. See individual GPIO, I2C,
+debugfs and devtool references for options.
+
+Kernel development:
+    devtool modify linux-imx
+    # Edit the correct board DTS in the workspace.
+    # Build/test before finishing into your custom layer.
+    devtool finish linux-imx /path/to/meta-custom
+    # Or discard workspace override (does not delete the source tree):
+    devtool reset linux-imx
+
+Device tree example (original pin configuration preserved):
+    pinctrl_lpi2c4: lpi2c4grp {
+    	fsl,pins = <
+    		MX91_PAD_GPIO_IO02__LPI2C4_SDA			0x40000b9e
+    		MX91_PAD_GPIO_IO03__LPI2C4_SCL			0x40000b9e
+    	>;
+    };
+
+    &lpi2c4 {
+    	clock-frequency = <100000>;
+    	pinctrl-names = "default";
+    	pinctrl-0 = <&pinctrl_lpi2c4>;
+    	status = "okay";
+    };
+
+Examples:
+    cat /sys/kernel/debug/pinctrl/*/pinmux-pins
+    cat /sys/kernel/debug/pinctrl/*/pins
+    gpioset --chip gpiochip0 2=0
+    tr -d '\000' < /sys/firmware/devicetree/base/soc@0/bus@42000000/i2c@42540000/status
+    i2cdetect -l
+    i2cdetect -y 3
+
+I2C4 is not guaranteed to be Linux bus 3 on every build. Confirm with i2cdetect -l.
+Do not drive GPIO2 while assigned to I2C. The LCD example is in LCD-I2C.txt.

@@ -1,0 +1,26 @@
+bitbake - build Yocto recipes and images
+========================================
+
+Usage: bitbake [options] <target>
+
+Options / commands:
+    -s  List recipe versions
+    -e <target>  Expanded environment
+    -c <task>  Run task
+    -f  Force selected task
+    -k  Continue independent tasks after failure
+    -n  Dry run
+
+Notes:
+    Run in initialized correct build directory. Compile/deploy alone does not necessarily update the running board or rootfs. Avoid unnecessary cleansstate; package format must be DEB to generate .deb.
+
+Examples:
+    bitbake core-image-minimal
+    bitbake -s
+    bitbake can-utils
+    bitbake package-index
+    bitbake -e virtual/kernel | grep -E '^(FILE|PV|SRCREV|S|SRC_URI)='
+    bitbake -c listtasks virtual/kernel
+    bitbake -c compile -f virtual/kernel
+    bitbake -c deploy -f virtual/kernel
+    bitbake -c menuconfig virtual/kernel

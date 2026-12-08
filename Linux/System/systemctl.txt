@@ -1,0 +1,25 @@
+systemctl - manage systemd units
+================================
+
+Usage: systemctl <command> [unit]
+
+Options / commands:
+    status/start/stop/restart <unit>
+    enable/disable <unit>  Boot activation
+    enable --now <unit>  Enable and start
+    kill <unit>  Signal unit processes
+    cat <unit>  Show unit configuration
+    list-unit-files  Installed unit files
+    list-units --failed  Failed units
+    list-timers --all  Timer schedules
+    daemon-reload  Reload unit definitions
+
+Notes:
+    Only on systemd systems. A timer is a .timer unit paired with a service.
+
+Examples:
+    systemctl status mosquitto
+    sudo systemctl restart mosquitto
+    systemctl cat wpa_supplicant@mlan0
+    systemctl list-timers --all
+    sudo systemctl enable --now mosquitto

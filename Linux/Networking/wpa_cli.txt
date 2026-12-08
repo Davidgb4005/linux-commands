@@ -1,0 +1,17 @@
+wpa_cli - inspect supplicant status
+===================================
+
+Usage: wpa_cli -i <iface> <command>
+
+Options / commands:
+    status  Association/authentication
+    scan  Request scan
+    scan_results  Scan results
+    reconfigure  Reload configuration
+
+Notes:
+    Requires configured control socket.
+
+Examples:
+    wpa_cli -i mlan0 status
+    wpa_cli -i mlan0 reconfigure

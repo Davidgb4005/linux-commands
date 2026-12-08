@@ -1,0 +1,17 @@
+dtc - device tree compiler
+==========================
+
+Usage: dtc -I <format> -O <format> -o <output> <input>
+
+Options / commands:
+    -I dts|dtb|fs  Input format
+    -O dts|dtb    Output format
+    -o <path>     Output file
+
+Notes:
+    The source build path is from the original notes; actual kernel version/path can differ. Use the kernel build system for DTS files needing C preprocessing.
+
+Examples:
+    dtc -I dtb -O dts -o imx91-11x11-frdm.decompiled.dts ./tmp/work/imx91_11x11_lpddr4_frdm-poky-linux/linux-imx/6.12.34+git/build/arch/arm64/boot/dts/freescale/imx91-11x11-frdm.dtb
+    grep -A30 -n "gpio-leds" imx91-11x11-frdm.decompiled.dts
+    dtc -I fs -O dts -o running.dts /sys/firmware/devicetree/base

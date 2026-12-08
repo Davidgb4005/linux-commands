@@ -1,0 +1,31 @@
+canplayer - CAN diagnostic utility
+=============================================
+
+Usage: canplayer [options] [destination=recorded_interface ...]
+Options:
+    -I <file>       Input log file (otherwise stdin)
+    -l <count>      Repeat log count times; i = infinite
+    -t              Replay without original timestamp pacing
+    -i              Step through frames using Enter
+    -n <count>      Stop after processing count frames
+    -g <ms>         Polling gap for timestamp scheduling
+    -s <seconds>    Skip long pauses in recorded timestamps
+    -x              Disable local TX loopback
+    -v              Print transmitted frames
+
+Capture with candump -L or -l. Use vcan0 for safe offline replay.
+Without explicit mappings, replay targets the original interface names.
+
+Examples:
+    candump -L can1 > capture.log
+        (Record, then stop with Ctrl-C)
+    canplayer -I capture.log vcan0=can1
+        (Replay onto virtual interface)
+    canplayer -I capture.log -l i vcan0=can1
+        (Repeat indefinitely)
+    canplayer -I capture.log -i vcan0=can1
+        (Step through recorded frames)
+
+Reference: https://github.com/linux-can/can-utils/blob/v2025.01/canplayer.c
+Check installed usage; canerrsim may differ by version.
+Use traffic generation/replay only on an isolated test bus.

@@ -1,0 +1,13 @@
+modinfo - inspect module metadata
+=================================
+
+Usage: modinfo [options] <module>
+
+Options / commands:
+    -p  Parameters
+    -n  Module filename
+    -F <field>  Print field
+
+Examples:
+    modinfo flexcan
+    modinfo -p moal

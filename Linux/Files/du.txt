@@ -1,0 +1,13 @@
+du - disk usage
+===============
+
+Usage: du [options] <path>
+
+Options / commands:
+    -h  Human-readable
+    -s  Summary
+    --max-depth=<n>  Limit depth
+
+Examples:
+    du -sh tmp/work
+    du -h --max-depth=2 tmp/work | sort -hr | head -30

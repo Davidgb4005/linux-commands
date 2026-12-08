@@ -1,0 +1,62 @@
+I2C LCD example (Python / smbus2)
+=================================
+Original script preserved, with whitespace normalized. Assumes an HD44780-compatible
+LCD backpack with the original bit mapping, address 0x27 and I2C bus 3.
+Confirm hardware before use. Requires python3 and smbus2.
+
+Usage:
+    Save the code below as lcd.py, then run python3 lcd.py.
+
+Example code:
+from smbus2 import SMBus
+from time import sleep
+
+I2C_BUS = 3
+LCD_ADDR = 0x27
+
+LCD_BACKLIGHT = 0x08
+ENABLE = 0x04
+
+LCD_CMD = 0
+LCD_CHR = 1
+
+LCD_LINE_1 = 0x80
+
+def write_byte(bus, bits):
+    bus.write_byte(LCD_ADDR, bits | LCD_BACKLIGHT)
+
+def toggle_enable(bus, bits):
+    sleep(0.0005)
+    write_byte(bus, bits | ENABLE)
+    sleep(0.0005)
+    write_byte(bus, bits & ~ENABLE)
+    sleep(0.0005)
+
+def lcd_send(bus, bits, mode):
+    high = mode | (bits & 0xF0)
+    low = mode | ((bits << 4) & 0xF0)
+
+    write_byte(bus, high)
+    toggle_enable(bus, high)
+
+    write_byte(bus, low)
+    toggle_enable(bus, low)
+
+def lcd_init(bus):
+    lcd_send(bus, 0x33, LCD_CMD)
+    lcd_send(bus, 0x32, LCD_CMD)
+    lcd_send(bus, 0x06, LCD_CMD)
+    lcd_send(bus, 0x0C, LCD_CMD)
+    lcd_send(bus, 0x28, LCD_CMD)
+    lcd_send(bus, 0x01, LCD_CMD)
+    sleep(0.005)
+
+def lcd_string(bus, message):
+    for char in message:
+        lcd_send(bus, ord(char), LCD_CHR)
+
+with SMBus(I2C_BUS) as bus:
+    lcd_init(bus)
+
+    lcd_send(bus, LCD_LINE_1, LCD_CMD)
+    lcd_string(bus, "Hello World")

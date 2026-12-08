@@ -1,0 +1,12 @@
+free - memory usage
+===================
+
+Usage: free [options]
+
+Options / commands:
+    -h  Human-readable
+    -m  MiB
+
+Examples:
+    free -h
+    watch -n 1 free -h

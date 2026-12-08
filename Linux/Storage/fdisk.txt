@@ -1,0 +1,16 @@
+fdisk - partition table editor
+==============================
+
+Usage: fdisk [options] <device>
+
+Options / commands:
+    -l  List partitions
+    Interactive: p=print, o=new DOS table, g=new GPT, n=new partition, w=write, q=quit without saving
+
+Notes:
+    fdisk partitions disks; it does not create filesystems. Verify and unmount first.
+
+Examples:
+    sudo fdisk -l
+    sudo fdisk /dev/sdX
+    # Inspect p; o then w replaces partition table (destructive).

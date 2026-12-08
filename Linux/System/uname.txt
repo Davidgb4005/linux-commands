@@ -1,0 +1,14 @@
+uname - kernel and architecture
+===============================
+
+Usage: uname [options]
+
+Options / commands:
+    -a  All
+    -r  Kernel release
+    -m  Machine architecture
+
+Examples:
+    uname -r
+    uname -m
+    cat /etc/os-release

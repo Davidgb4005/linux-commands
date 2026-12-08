@@ -1,0 +1,15 @@
+runqemu - launch Yocto QEMU image
+=================================
+
+Usage: runqemu [machine] [options]
+
+Options / commands:
+    nographic  Serial console without GUI
+    slirp  User-mode networking
+
+Notes:
+    Requires compatible built QEMU machine image and initialized environment.
+
+Examples:
+    runqemu qemuarm64 nographic
+    runqemu qemuarm64 nographic slirp

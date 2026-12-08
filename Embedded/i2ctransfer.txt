@@ -1,0 +1,15 @@
+i2ctransfer - combined I2C transfers
+====================================
+
+Usage: i2ctransfer [options] <bus> <message> ...
+
+Options / commands:
+    w<N>@<addr>  Write N bytes
+    r<N>  Read N bytes
+    -y  Skip prompt
+
+Notes:
+    Illustrative register read with repeated start; verify target device.
+
+Examples:
+    i2ctransfer 3 w1@0x48 0x00 r2
